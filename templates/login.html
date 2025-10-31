@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="d-flex justify-content-center">
+    <div class="panel" style="max-width:520px; width:100%">
+      <div class="panel-header">
+        <div>
+          <h4 class="panel-title">Sign in to Vehicle-Chain</h4>
+          <div class="panel-sub">Enter your credentials or use a demo account below.</div>
+        </div>
+        <div>
+          <a class="btn btn-outline-primary btn-tiny" href="{{ url_for('signup') }}">Sign up</a>
+        </div>
+      </div>
+
+      <form method="post">
+        {# preserve the next URL when redirected here by login_required #}
+        <input type="hidden" name="next" value="{{ request.args.get('next','') }}">
+
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input name="username" class="form-control form-control-lg" required autofocus>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input name="password" type="password" class="form-control form-control-lg" required>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+          <button class="btn btn-primary btn-lg" type="submit">Login</button>
+          <a class="text-muted" href="{{ url_for('index') }}">Back to home</a>
+        </div>
+      </form>
+
+      <hr class="my-3">
+
+      <div>
+        <h6 class="mb-2">Demo quick-switch</h6>
+        <div class="d-flex flex-wrap">
+          {% for u in users %}
+            <a class="btn btn-outline-secondary btn-sm me-2 mb-2" href="{{ url_for('quick_switch', username=u['username']) }}">
+              {{ u['username'] }} <span class="muted-small">({{ u['role'] }})</span>
+            </a>
+          {% endfor %}
+        </div>
+        <div class="muted-small mt-2">Use quick-switch to demo voting and transactions without creating accounts.</div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

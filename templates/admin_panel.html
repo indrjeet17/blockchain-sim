@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <div>
+      <h4 class="panel-title">Admin Panel</h4>
+      <div class="panel-sub">Admins in network: {{ admins|join(', ') }}</div>
+    </div>
+    <div>
+      <a class="btn btn-outline-primary btn-tiny" href="{{ url_for('explorer') }}">Open Explorer</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="panel mb-3">
+        <div class="panel-header"><div><strong>Pending Transactions</strong></div></div>
+        {% if pending %}
+          <div class="list-group">
+            {% for tx in pending %}
+              <div class="list-group-item transaction-item">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div><strong class="tx-type">{{ tx.tx.type }}</strong></div>
+                    <div class="tx-meta">Requested by: {{ tx.tx.requested_by }}</div>
+                    <div class="muted-small">Submitted: {{ tx.time_submitted }}</div>
+                  </div>
+                  <div class="text-end">
+                    <div><span class="tx-id">{{ tx.tx_id[:16] }}...</span></div>
+                    <div class="mt-2"><span class="tx-status {{ tx.status }}">{{ tx.status|capitalize }}</span></div>
+                  </div>
+                </div>
+                <div class="mt-2 tx-meta">Payload: {{ tx.tx.payload }}</div>
+                <div class="mt-2">
+                  <strong>Votes:</strong>
+                  <span id="votes-{{ tx.tx_id }}">{% set v = votes.get(tx.tx_id, {}) %}{{ v }}</span>
+                </div>
+                <div class="mt-2">
+                  {% if user.role == 'admin' %}
+                    {% set voted = (user.username in (votes.get(tx.tx_id, {})|default({})).keys()) %}
+                    <button class="btn btn-sm btn-success vote-btn" data-tx="{{ tx.tx_id }}" data-vote="approve" {% if voted %}disabled{% endif %}>Approve</button>
+                    <button class="btn btn-sm btn-danger vote-btn" data-tx="{{ tx.tx_id }}" data-vote="reject" {% if voted %}disabled{% endif %}>Reject</button>
+                  {% else %}
+                    <div class="text-muted">Login as an admin to vote.</div>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="alert alert-secondary">No pending transactions</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="panel mb-3">
+        <div class="panel-header"><div><strong>Blockchain Summary</strong></div></div>
+        {% if chain %}
+          <p>Total blocks: <strong>{{ chain|length }}</strong></p>
+          <p>Latest hash: <code>{{ chain[-1].hash[:28] }}...</code></p>
+          <ul class="list-group mt-2">
+            {% for b in chain[-5:]|default([]) %}
+              <li class="list-group-item small">#{{ b.index }} — {{ b.hash[:20] }}... — {{ b.transactions|length }} tx(s)</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="alert alert-secondary">Chain is empty</div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><div><strong>Users</strong></div></div>
+        <ul class="list-group">
+          {% for u in users %}
+            <li class="list-group-item small">{{ u.username }} — <span class="muted-small">{{ u.role }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll(".vote-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const tx = btn.dataset.tx;
+    const vote = btn.dataset.vote;
+    btn.disabled = true;
+    const resp = await fetch("/vote", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({tx_id: tx, vote: vote})
+    });
+    const data = await resp.json();
+    console.log(data);
+    // reload to show tallies / state
+    location.reload();
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: #f5f7fb; color: #222; }
+.container { max-width: 1000px; }
+
+/* Layout helpers used by templates */
+.card-plain { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px rgba(28,40,60,0.06); }
+
+/* Transaction / block visuals */
+.transaction-item, .list-group-item.transaction-item {
+	display: block;
+	padding: 16px 20px;
+	margin-bottom: 12px;
+	border-left: 4px solid #e9eef8;
+	background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+	border-radius: 8px;
+}
+
+.transaction-item .tx-meta { font-size: 12px; color: #556; margin-top: 6px; }
+.transaction-item .tx-id { font-family: Menlo, Monaco, Consolas, "Courier New", monospace; background:#f1f5fb; padding:2px 6px; border-radius:4px; color:#0b3d91; }
+.transaction-item .tx-type { font-weight:600; color:#0b5fff; }
+.transaction-item .tx-status { font-weight:700; padding:2px 8px; border-radius:12px; font-size:11px; }
+.transaction-item .tx-status.pending { background:#fff4e5; color:#b45f00; }
+.transaction-item .tx-status.accepted { background:#eaf8ee; color:#0a7a3b; }
+.transaction-item .tx-status.rejected { background:#fdecea; color:#a12a2a; }
+
+/* Block raw JSON */
+.block-raw pre { max-height: 420px; overflow: auto; background:#0f1724; color:#dbeafe; padding:16px; border-radius:8px; }
+
+/* Accordion tweaks */
+.accordion-button { font-weight:600; color:#0b3d91; }
+.accordion-body { padding: 18px; }
+.accordion-body p { margin-bottom: 8px; }
+
+/* Small utilities */
+.muted-small { color:#6b7280; font-size:13px; }
+
+/* Panels and layout */
+.panel { background: #ffffff; border-radius: 10px; padding: 22px; box-shadow: 0 6px 20px rgba(16,24,40,0.06); margin-bottom: 22px; }
+.panel-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.panel-title { font-weight:700; color:#0b3d91; font-size:18px; }
+.panel-sub { font-size:13px; color:#6b7280; }
+
+.two-col { display:flex; gap:18px; }
+.two-col > .col { flex:1; }
+
+/* Footer */
+.site-footer { margin-top:32px; padding:20px 0; background: linear-gradient(90deg,#0b3d91,#0b5fff); color:#fff; border-radius:8px; }
+.site-footer .muted { opacity:0.9; }
+
+/* Navbar tweaks */
+.navbar-brand { font-weight:800; letter-spacing:0.2px; }
+
+/* Buttons/tiny UI */
+.btn-tiny { padding:4px 8px; font-size:13px; }
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+	.two-col { flex-direction:column; }
+}
+

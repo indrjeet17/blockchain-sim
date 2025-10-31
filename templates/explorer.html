@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h4 class="panel-title">Blockchain Explorer</h4>
+        <div class="panel-sub">View finalized blocks and pending transactions</div>
+      </div>
+      <div>
+        <a class="btn btn-outline-secondary btn-tiny" href="{{ url_for('admin_panel') }}">Open Admin Panel</a>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="col" style="flex:0.45;">
+        <div class="panel">
+          <div class="panel-header"><div><strong>Pending Transactions</strong></div></div>
+          {% if pending and pending|length > 0 %}
+            <ul class="list-group mb-2">
+            {% for p in pending %}
+              <li class="list-group-item transaction-item">
+                <div><strong>ID:</strong> <span class="tx-id">{{ p.tx_id[:14] }}...</span> &nbsp; <span class="tx-status {{ p.status }}">{{ p.status|capitalize }}</span></div>
+                <div class="tx-meta">Type: <span class="tx-type">{{ p.tx.type }}</span> — Requested: {{ p.tx.requested_by }}</div>
+                <div class="muted-small">Submitted: {{ p.time_submitted }}</div>
+              </li>
+            {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted">No pending transactions.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col" style="flex:0.55;">
+        <div class="panel">
+          <div class="panel-header"><div><strong>Blocks</strong></div></div>
+          <div class="accordion" id="chainAccordion">
+            {% for block in chain %}
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="heading{{ loop.index }}">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}">
+                    Block #{{ block.index }} — Hash: {{ block.hash[:28] }}...
+                  </button>
+                </h2>
+                <div id="collapse{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#chainAccordion">
+                  <div class="accordion-body">
+                    <p><strong>Index:</strong> {{ block.index }}</p>
+                    <p><strong>Timestamp:</strong> {{ block.timestamp }}</p>
+                    <p><strong>Previous Hash:</strong> {{ block.previous_hash[:30] }}...</p>
+                    <p><strong>Nonce:</strong> {{ block.nonce }}</p>
+                    <p><strong>Transactions:</strong></p>
+                    <ul>
+                    {% for tx in block.transactions %}
+                      <li class="transaction-item">
+                        <div><strong class="tx-type">{{ tx.tx.type }}</strong> — {{ tx.tx.payload }}</div>
+                        <div class="tx-meta"><span class="tx-id">{{ tx.tx_id[:14] }}...</span> &nbsp; <span class="tx-status {{ tx.status }}">{{ tx.status|capitalize }}</span></div>
+                      </li>
+                    {% endfor %}
+                    </ul>
+
+                    <p class="mt-3"><button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#raw{{ loop.index }}">Show raw JSON</button></p>
+                    <div id="raw{{ loop.index }}" class="collapse block-raw">
+                      <pre class="small bg-light p-2">{{ chain_pretty[loop.index0] }}</pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
